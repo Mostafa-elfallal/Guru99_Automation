@@ -1,0 +1,57 @@
+package tests;
+
+import java.time.Duration;
+
+import org.openqa.selenium.Alert;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+
+import com.guru99.Pages.HomePage;
+import com.guru99.Pages.ManagerHomePage;
+
+import Util.Util;
+
+public class Login extends BaseTest {
+    private HomePage page;
+
+    @DataProvider(name = "Credentials")
+    public Object[][] credentialsProvider() {
+        return new Object[][] {
+                { Util.VALID_USERNAME, Util.VALID_PASSWORD, true },
+                { Util.INVALID_USERNAME, Util.INVALID_PASSWORD, false },
+                { Util.VALID_USERNAME, Util.INVALID_PASSWORD, false },
+                { Util.INVALID_USERNAME, Util.VALID_PASSWORD, false },
+        };
+    }
+
+    @BeforeMethod
+    public void navigateToHomePage() {
+        this.page = new HomePage(getDriver());
+        this.page.openPage();
+    }
+
+    // Test methods would go here
+    @Test(dataProvider = "Credentials")
+    public void testLogin(String username, String password, boolean isValid) {
+        this.page.enterUserID(username);
+        this.page.enterPassword(password);
+        if (isValid) {
+            ManagerHomePage managerHomePage = this.page.clickLoginButton();
+            // Add assertions to verify successful login
+            Assert.assertTrue(managerHomePage.isManagerHomePageDisplayed(),
+                    "Manager Home Page is not displayed after login.");
+        } else {
+            this.page.clickLoginButtonExpectingFailure();
+            WebDriverWait wait = new WebDriverWait(getDriver(), Duration.ofSeconds(5));
+            Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+            Assert.assertEquals(alert.getText(), "User or Password is not valid");
+            alert.accept();
+        }
+
+    }
+
+}
