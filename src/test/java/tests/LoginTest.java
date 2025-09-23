@@ -14,8 +14,10 @@ import com.guru99.Pages.HomePage;
 import com.guru99.Pages.ManagerHomePage;
 
 import Util.Util;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 
-public class Login extends BaseTest {
+public class LoginTest extends BaseTest {
     private HomePage page;
 
     @DataProvider(name = "Credentials")
@@ -36,6 +38,7 @@ public class Login extends BaseTest {
 
     // Test methods would go here
     @Test(dataProvider = "Credentials")
+    @Severity(SeverityLevel.CRITICAL)
     public void testLogin(String username, String password, boolean isValid) {
         this.page.enterUserID(username);
         this.page.enterPassword(password);
@@ -44,11 +47,14 @@ public class Login extends BaseTest {
             // Add assertions to verify successful login
             Assert.assertTrue(managerHomePage.isManagerHomePageDisplayed(),
                     "Manager Home Page is not displayed after login.");
+            Assert.assertEquals(managerHomePage.getManagerId(), "Manger Id : " + username,
+                    "Manager ID does not match the logged in user.");
         } else {
             this.page.clickLoginButtonExpectingFailure();
             WebDriverWait wait = new WebDriverWait(getDriver(), Duration.ofSeconds(5));
             Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-            Assert.assertEquals(alert.getText(), "User or Password is not valid");
+            Assert.assertEquals(alert.getText(), "User or Password is not valid",
+                    "Alert message does not match expected text.");
             alert.accept();
         }
 

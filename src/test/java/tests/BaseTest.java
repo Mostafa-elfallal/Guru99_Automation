@@ -16,7 +16,6 @@ abstract public class BaseTest {
     }
     @BeforeClass
     public void setUp() {
-        System.setProperty("webdriver.chrome.driver",Util.CHROME_DRIVER_PATH_STRING);
         ChromeOptions options = new ChromeOptions();
         options.setBinary(Util.BRAVE_BROWSER_PATH_STRING);
 
