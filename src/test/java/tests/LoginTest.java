@@ -12,6 +12,7 @@ import org.testng.annotations.Test;
 
 import com.guru99.Pages.HomePage;
 import com.guru99.Pages.ManagerHomePage;
+import com.guru99.utils.ScreenshotHelper;
 
 import Util.Util;
 import io.qameta.allure.Severity;
@@ -49,6 +50,9 @@ public class LoginTest extends BaseTest {
                     "Manager Home Page is not displayed after login.");
             Assert.assertEquals(managerHomePage.getManagerId(), "Manger Id : " + username,
                     "Manager ID does not match the logged in user.");
+            // Take screenshot on successful login
+            String screenshotPath = ScreenshotHelper.takeScreenshot(getDriver(), "testLogin", false);
+            Assert.assertNotNull(screenshotPath, "Screenshot was not taken successfully @" + screenshotPath);
         } else {
             this.page.clickLoginButtonExpectingFailure();
             WebDriverWait wait = new WebDriverWait(getDriver(), Duration.ofSeconds(5));
